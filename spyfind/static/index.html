@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spyfind - Bot Detection Testing Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1da1f2;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #1da1f2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1a91da;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .search-input-group input:focus {
+            outline: none;
+            border-color: #1da1f2;
+            box-shadow: 0 0 0 3px rgba(29,161,242,0.1);
+        }
+
+        .results-section {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .no-results {
+            background: white;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 8px;
+            color: #666;
+        }
+
+        .tweet-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .tweet-card:hover {
+            border-color: #1da1f2;
+            box-shadow: 0 2px 8px rgba(29,161,242,0.15);
+        }
+
+        .tweet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .tweet-author {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tweet-author-name {
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .tweet-author-name:hover {
+            text-decoration: underline;
+            color: #1da1f2;
+        }
+
+        .tweet-author-handle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tweet-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tweet-content {
+            margin: 1rem 0;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .hashtag-link {
+            color: #1da1f2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .hashtag-link:hover {
+            text-decoration: underline;
+        }
+
+        .tweet-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .stat-item:hover {
+            color: #1da1f2;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .like-btn:hover {
+            color: #e74c3c;
+        }
+
+        .top-hashtags-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .hashtags-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .hashtags-tab {
+            padding: 0.75rem 1rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .hashtags-tab.active {
+            color: #1da1f2;
+            border-bottom-color: #1da1f2;
+        }
+
+        .hashtags-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .hashtag-card {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #1da1f2;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hashtag-card:hover {
+            background: #f0f7ff;
+            transform: translateX(4px);
+        }
+
+        .hashtag-card-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1da1f2;
+            margin-bottom: 0.3rem;
+        }
+
+        .hashtag-card-count {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            animation: slideIn 0.2s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1da1f2;
+            box-shadow: 0 0 0 3px rgba(29,161,242,0.1);
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-username {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-bio {
+            margin-bottom: 1rem;
+            color: #666;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            padding: 0.75rem;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1da1f2;
+        }
+
+        .error {
+            background-color: #ffe6e6;
+            color: #d32f2f;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background-color: #e8f5e9;
+            color: #388e3c;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #1da1f2;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            color: #1da1f2;
+            text-decoration: none;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-content">
+            <h1>Spyfind</h1>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="showHome()">Home</button>
+                <button class="btn btn-primary" onclick="openTweetModal()">New Tweet</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Home/Search View -->
+        <div id="homeView">
+            <div class="search-section">
+                <div class="search-input-group">
+                    <input type="text" id="hashtagInput" placeholder="Search hashtags..." autocomplete="off">
+                    <button class="btn btn-primary" onclick="searchHashtags()">Search</button>
+                </div>
+            </div>
+
+            <!-- Top Hashtags Section -->
+            <div class="top-hashtags-section">
+                <h3 style="margin-bottom: 1rem;">Popular Hashtags</h3>
+                <div class="hashtags-tabs">
+                    <button class="hashtags-tab active" onclick="switchHashtagTab('tweets')">Most Tweets</button>
+                    <button class="hashtags-tab" onclick="switchHashtagTab('date')">Latest</button>
+                </div>
+                <div id="hashtagsContainer" class="hashtags-list">
+                    <div style="text-align: center; width: 100%;">Loading...</div>
+                </div>
+            </div>
+
+            <div id="resultsContainer" class="results-section">
+                <div class="no-results">Search for a hashtag to get started</div>
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <div id="profileView" style="display: none;">
+            <a class="back-link" onclick="showHome()">← Back to Search</a>
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-username" id="profileName"></div>
+                    <div class="profile-bio" id="profileBio"></div>
+                    <div style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">
+                        Created <span id="profileCreated"></span>
+                    </div>
+                    <div id="profileLocation" style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;"></div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Following</div>
+                        <div class="stat-value" id="profileFollowing">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Followers</div>
+                        <div class="stat-value" id="profileFollowers">0</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h3 style="margin-bottom: 1rem;">Tweets</h3>
+                <div id="profileTweetsContainer" class="results-section"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tweet Creation Modal -->
+    <div id="tweetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create a Tweet</h2>
+                <button class="close-btn" onclick="closeTweetModal()">×</button>
+            </div>
+            <div id="tweetError" class="error" style="display: none;"></div>
+            <form onsubmit="submitTweet(event)">
+                <div class="form-group">
+                    <label>Select User</label>
+                    <select id="authorSelect" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+                        <option value="">Loading users...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tweet Content (include #hashtags)</label>
+                    <textarea id="tweetContent" placeholder="What's happening?!" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Tweet</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // ===== UTILITY FUNCTIONS =====
+        async function fetchAPI(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: { 'Content-Type': 'application/json' },
+                    ...options
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'API request failed');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+
+            if (days > 7) {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+            } else if (days > 0) {
+                return `${days}d`;
+            } else if (hours > 0) {
+                return `${hours}h`;
+            } else if (minutes > 0) {
+                return `${minutes}m`;
+            } else {
+                return 'now';
+            }
+        }
+
+        function linkifyHashtags(text) {
+            return text.replace(/#(\w+)/g, '<a class="hashtag-link" onclick="searchHashtagByName(\'$1\');">#$1</a>');
+        }
+
+        function showError(message, containerId = 'homeView') {
+            const container = document.getElementById(containerId);
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            container.insertBefore(errorDiv, container.firstChild);
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function showSuccess(message, containerId = 'homeView') {
+            const container = document.getElementById(containerId);
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            container.insertBefore(successDiv, container.firstChild);
+            setTimeout(() => successDiv.remove(), 5000);
+        }
+
+        // ===== VIEW MANAGEMENT =====
+        function showHome() {
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('profileView').style.display = 'none';
+        }
+
+        function showProfile(userId) {
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('profileView').style.display = 'block';
+            loadUserProfile(userId);
+        }
+
+        // ===== SEARCH FUNCTIONALITY =====
+        async function searchHashtags() {
+            const query = document.getElementById('hashtagInput').value.trim();
+            if (!query) {
+                document.getElementById('resultsContainer').innerHTML = '<div class="no-results">Enter a hashtag to search</div>';
+                return;
+            }
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = '<div class="loading"><div class="spinner"></div>Searching...</div>';
+
+            try {
+                const hashtags = await fetchAPI(`/hashtags/search/${encodeURIComponent(query)}`);
+
+                if (hashtags.length === 0) {
+                    resultsContainer.innerHTML = `<div class="no-results">No hashtags found for "#${query}"</div>`;
+                    return;
+                }
+
+                let html = '';
+                for (const hashtag of hashtags) {
+                    const tweets = await fetchAPI(`/hashtags/${hashtag.id}`);
+                    html += `<div><h3 style="margin: 1.5rem 0 1rem; font-size: 1.3rem;">#${hashtag.name} (${tweets.tweets.length} tweets)</h3>`;
+
+                    if (tweets.tweets.length === 0) {
+                        html += '<div class="no-results">No tweets with this hashtag</div>';
+                    } else {
+                        html += tweets.tweets.map(tweet => createTweetHTML(tweet)).join('');
+                    }
+                    html += '</div>';
+                }
+                resultsContainer.innerHTML = html;
+            } catch (error) {
+                showError(`Error searching hashtags: ${error.message}`);
+            }
+        }
+
+        function searchHashtagByName(hashtag) {
+            document.getElementById('hashtagInput').value = hashtag;
+            searchHashtags();
+        }
+
+        // ===== TWEET FUNCTIONS =====
+        function createTweetHTML(tweet) {
+            return `
+                <div class="tweet-card">
+                    <div class="tweet-header">
+                        <div class="tweet-author">
+                            <a class="tweet-author-name" onclick="showProfile(${tweet.author.id})">${tweet.author.display_name}</a>
+                            <span class="tweet-author-handle">@${tweet.author.username}</span>
+                        </div>
+                        <span class="tweet-time">${formatDate(tweet.created_at)}</span>
+                    </div>
+                    <div class="tweet-content">${linkifyHashtags(tweet.content)}</div>
+                    <div class="tweet-stats">
+                        <div class="stat-item">
+                            <span>❤</span>
+                            <span>${tweet.likes_count}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>🔄</span>
+                            <span>${tweet.retweets_count}</span>
+                        </div>
+                        <button class="like-btn" onclick="likeTweet(${tweet.id})" style="margin-left: auto;">Like this</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function likeTweet(tweetId) {
+            try {
+                await fetchAPI(`/tweets/${tweetId}/like`, { method: 'POST' });
+                // Refresh the current view
+                const query = document.getElementById('hashtagInput').value.trim();
+                if (query) {
+                    searchHashtags();
+                }
+            } catch (error) {
+                showError(`Error liking tweet: ${error.message}`);
+            }
+        }
+
+        // ===== PROFILE FUNCTIONS =====
+        async function loadUserProfile(userId) {
+            try {
+                const user = await fetchAPI(`/users/${userId}`);
+                const tweets = await fetchAPI(`/tweets?skip=0&limit=100`);
+                const userTweets = tweets.filter(t => t.author.id === userId);
+
+                document.getElementById('profileName').textContent = user.display_name;
+                document.getElementById('profileBio').textContent = user.bio || 'No bio';
+                document.getElementById('profileLocation').textContent = user.location ? `📍 ${user.location}` : '';
+                document.getElementById('profileCreated').textContent = formatDate(user.created_at);
+                document.getElementById('profileFollowing').textContent = user.following_count;
+                document.getElementById('profileFollowers').textContent = user.followers_count;
+
+                const container = document.getElementById('profileTweetsContainer');
+                if (userTweets.length === 0) {
+                    container.innerHTML = '<div class="no-results">No tweets yet</div>';
+                } else {
+                    container.innerHTML = userTweets.map(tweet => createTweetHTML(tweet)).join('');
+                }
+            } catch (error) {
+                showError(`Error loading profile: ${error.message}`);
+            }
+        }
+
+        // ===== TWEET MODAL =====
+        async function openTweetModal() {
+            document.getElementById('tweetModal').style.display = 'block';
+
+            try {
+                const users = await fetchAPI('/users');
+                const select = document.getElementById('authorSelect');
+                select.innerHTML = users.map(user =>
+                    `<option value="${user.id}">@${user.username} (${user.display_name})</option>`
+                ).join('');
+            } catch (error) {
+                showError('Error loading users for tweet creation');
+            }
+        }
+
+        function closeTweetModal() {
+            document.getElementById('tweetModal').style.display = 'none';
+            document.getElementById('tweetContent').value = '';
+            document.getElementById('tweetError').style.display = 'none';
+        }
+
+        async function submitTweet(event) {
+            event.preventDefault();
+            const authorId = document.getElementById('authorSelect').value;
+            const content = document.getElementById('tweetContent').value.trim();
+
+            if (!authorId || !content) {
+                document.getElementById('tweetError').style.display = 'block';
+                document.getElementById('tweetError').textContent = 'Please select a user and enter content';
+                return;
+            }
+
+            try {
+                await fetchAPI('/tweets', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        author_id: parseInt(authorId),
+                        content: content
+                    })
+                });
+                closeTweetModal();
+                showSuccess('Tweet created successfully!');
+                const query = document.getElementById('hashtagInput').value.trim();
+                if (query) {
+                    searchHashtags();
+                }
+            } catch (error) {
+                document.getElementById('tweetError').style.display = 'block';
+                document.getElementById('tweetError').textContent = `Error creating tweet: ${error.message}`;
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('tweetModal');
+            if (event.target == modal) {
+                closeTweetModal();
+            }
+        }
+
+        // ===== TOP HASHTAGS FUNCTIONS =====
+        let currentHashtagTab = 'tweets';
+
+        async function loadTopHashtags() {
+            try {
+                let endpoint = currentHashtagTab === 'tweets' ? '/hashtags/top/tweets' : '/hashtags/top/date';
+                const response = await fetchAPI(endpoint);
+                displayTopHashtags(response.top_hashtags);
+            } catch (error) {
+                console.error('Error loading top hashtags:', error);
+            }
+        }
+
+        function displayTopHashtags(hashtags) {
+            const container = document.getElementById('hashtagsContainer');
+            if (hashtags.length === 0) {
+                container.innerHTML = '<div style="text-align: center; width: 100%; color: #666;">No hashtags yet</div>';
+                return;
+            }
+            container.innerHTML = hashtags.map(h => `
+                <div class="hashtag-card" onclick="searchHashtagByName('${h.name}')">
+                    <div class="hashtag-card-name">#${h.name}</div>
+                    <div class="hashtag-card-count">${h.tweet_count} tweet${h.tweet_count !== 1 ? 's' : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function switchHashtagTab(tab) {
+            currentHashtagTab = tab;
+
+            // Update button styles
+            document.querySelectorAll('.hashtags-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Load new data
+            loadTopHashtags();
+        }
+
+        // Allow Enter key in search
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('hashtagInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchHashtags();
+                }
+            });
+
+            // Load top hashtags on page load
+            loadTopHashtags();
+        });
+    </script>
+</body>
+</html>
