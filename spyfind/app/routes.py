@@ -7,7 +7,9 @@ from app.database import get_db
 from app.schemas import (
     UserResponse, UserCreate,
     HashtagResponse, HashtagDetailResponse,
-    TweetResponse, TweetCreate
+    TweetResponse, TweetCreate,
+    RepostResponse, RepostCreate,
+    CommentResponse, CommentCreate
 )
 from app import crud
 
@@ -126,3 +128,77 @@ def like_tweet(tweet_id: int, db: Session = Depends(get_db)):
     if not tweet:
         raise HTTPException(status_code=404, detail="Tweet not found")
     return tweet
+
+
+# ============================================================================
+# REPOST ENDPOINTS
+# ============================================================================
+
+@router.post("/reposts", response_model=RepostResponse)
+def create_repost(repost: RepostCreate, db: Session = Depends(get_db)):
+    """
+    Create a repost of a tweet.
+    Increments the original tweet's retweets_count and the user's posts_count.
+    """
+    # Verify user exists
+    user = crud.get_user(db, repost.user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Verify tweet exists
+    tweet = crud.get_tweet(db, repost.original_tweet_id)
+    if not tweet:
+        raise HTTPException(status_code=404, detail="Tweet not found")
+
+    return crud.create_repost(db, repost)
+
+
+@router.get("/reposts/user/{user_id}", response_model=List[RepostResponse])
+def get_user_reposts(user_id: int, db: Session = Depends(get_db)):
+    """Get all reposts by a specific user."""
+    reposts = crud.get_reposts_by_user(db, user_id)
+    return reposts
+
+
+@router.get("/reposts/tweet/{tweet_id}", response_model=List[RepostResponse])
+def get_tweet_reposts(tweet_id: int, db: Session = Depends(get_db)):
+    """Get all reposts of a specific tweet."""
+    reposts = crud.get_reposts_by_tweet(db, tweet_id)
+    return reposts
+
+
+# ============================================================================
+# COMMENT ENDPOINTS
+# ============================================================================
+
+@router.post("/comments", response_model=CommentResponse)
+def create_comment(comment: CommentCreate, db: Session = Depends(get_db)):
+    """
+    Create a comment on a tweet.
+    Increments the tweet's comments_count.
+    """
+    # Verify user exists
+    user = crud.get_user(db, comment.user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Verify tweet exists
+    tweet = crud.get_tweet(db, comment.tweet_id)
+    if not tweet:
+        raise HTTPException(status_code=404, detail="Tweet not found")
+
+    return crud.create_comment(db, comment)
+
+
+@router.get("/comments/tweet/{tweet_id}", response_model=List[CommentResponse])
+def get_tweet_comments(tweet_id: int, db: Session = Depends(get_db)):
+    """Get all comments for a specific tweet."""
+    comments = crud.get_comments_by_tweet(db, tweet_id)
+    return comments
+
+
+@router.get("/comments/user/{user_id}", response_model=List[CommentResponse])
+def get_user_comments(user_id: int, db: Session = Depends(get_db)):
+    """Get all comments by a specific user."""
+    comments = crud.get_comments_by_user(db, user_id)
+    return comments

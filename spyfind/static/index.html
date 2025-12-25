@@ -136,8 +136,27 @@
         .tweet-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 0.75rem;
+        }
+
+        .tweet-author-info {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .tweet-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
         }
 
         .tweet-author {
@@ -218,6 +237,53 @@
 
         .like-btn:hover {
             color: #e74c3c;
+        }
+
+        .repost-indicator {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .comments-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .comments-header {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .comment-item {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .comment-author {
+            font-weight: 700;
+            color: #1da1f2;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .comment-content {
+            color: #333;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .comment-time {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 0.3rem;
         }
 
         .top-hashtags-section {
@@ -374,31 +440,71 @@
         .profile-section {
             background: white;
             border-radius: 8px;
-            padding: 2rem;
+            overflow: hidden;
             margin-bottom: 2rem;
         }
 
+        .profile-banner {
+            height: 150px;
+            width: 100%;
+        }
+
         .profile-header {
+            padding: 0 2rem 1.5rem 2rem;
             border-bottom: 1px solid #e0e0e0;
-            padding-bottom: 1.5rem;
             margin-bottom: 1.5rem;
+            position: relative;
+            margin-top: -50px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
         }
 
         .profile-username {
             font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-handle {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 1rem;
         }
 
         .profile-bio {
             margin-bottom: 1rem;
-            color: #666;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .profile-url {
+            color: #1da1f2;
+            text-decoration: none;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .profile-url:hover {
+            text-decoration: underline;
         }
 
         .profile-stats {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 1rem;
+            padding: 0 2rem 2rem 2rem;
         }
 
         .stat-item {
@@ -474,7 +580,7 @@
             <h1>Spyfind</h1>
             <div class="nav-buttons">
                 <button class="btn btn-secondary" onclick="showHome()">Home</button>
-                <button class="btn btn-primary" onclick="openTweetModal()">New Tweet</button>
+                <button class="btn btn-primary" onclick="openTweetModal()">New Roar</button>
             </div>
         </div>
     </div>
@@ -484,8 +590,8 @@
         <div id="homeView">
             <div class="search-section">
                 <div class="search-input-group">
-                    <input type="text" id="hashtagInput" placeholder="Search hashtags..." autocomplete="off">
-                    <button class="btn btn-primary" onclick="searchHashtags()">Search</button>
+                    <input type="text" id="searchInput" placeholder="Search hashtags or users..." autocomplete="off">
+                    <button class="btn btn-primary" onclick="performSearch()">Search</button>
                 </div>
             </div>
 
@@ -493,7 +599,7 @@
             <div class="top-hashtags-section">
                 <h3 style="margin-bottom: 1rem;">Popular Hashtags</h3>
                 <div class="hashtags-tabs">
-                    <button class="hashtags-tab active" onclick="switchHashtagTab('tweets')">Most Tweets</button>
+                    <button class="hashtags-tab active" onclick="switchHashtagTab('tweets')">Most Roars</button>
                     <button class="hashtags-tab" onclick="switchHashtagTab('date')">Latest</button>
                 </div>
                 <div id="hashtagsContainer" class="hashtags-list">
@@ -502,7 +608,7 @@
             </div>
 
             <div id="resultsContainer" class="results-section">
-                <div class="no-results">Search for a hashtag to get started</div>
+                <div class="no-results">Search for hashtags or users to get started</div>
             </div>
         </div>
 
@@ -510,15 +616,23 @@
         <div id="profileView" style="display: none;">
             <a class="back-link" onclick="showHome()">← Back to Search</a>
             <div class="profile-section">
+                <div class="profile-banner" id="profileBanner"></div>
                 <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar"></div>
                     <div class="profile-username" id="profileName"></div>
+                    <div class="profile-handle" id="profileHandle"></div>
                     <div class="profile-bio" id="profileBio"></div>
-                    <div style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">
-                        Created <span id="profileCreated"></span>
+                    <a class="profile-url" id="profileUrl" target="_blank" style="display: none;"></a>
+                    <div style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        📅 Joined <span id="profileCreated"></span>
                     </div>
                     <div id="profileLocation" style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;"></div>
                 </div>
                 <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Posts</div>
+                        <div class="stat-value" id="profilePosts">0</div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-label">Following</div>
                         <div class="stat-value" id="profileFollowing">0</div>
@@ -527,20 +641,28 @@
                         <div class="stat-label">Followers</div>
                         <div class="stat-value" id="profileFollowers">0</div>
                     </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Likes</div>
+                        <div class="stat-value" id="profileLikes">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Listed</div>
+                        <div class="stat-value" id="profileListed">0</div>
+                    </div>
                 </div>
             </div>
             <div>
-                <h3 style="margin-bottom: 1rem;">Tweets</h3>
+                <h3 style="margin-bottom: 1rem;">Roars & Reposts</h3>
                 <div id="profileTweetsContainer" class="results-section"></div>
             </div>
         </div>
     </div>
 
-    <!-- Tweet Creation Modal -->
+    <!-- Roar Creation Modal -->
     <div id="tweetModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Create a Tweet</h2>
+                <h2>Create a Roar</h2>
                 <button class="close-btn" onclick="closeTweetModal()">×</button>
             </div>
             <div id="tweetError" class="error" style="display: none;"></div>
@@ -552,10 +674,10 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Tweet Content (include #hashtags)</label>
+                    <label>Roar Content (include #hashtags)</label>
                     <textarea id="tweetContent" placeholder="What's happening?!" required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Tweet</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Roar</button>
             </form>
         </div>
     </div>
@@ -638,10 +760,10 @@
         }
 
         // ===== SEARCH FUNCTIONALITY =====
-        async function searchHashtags() {
-            const query = document.getElementById('hashtagInput').value.trim();
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
             if (!query) {
-                document.getElementById('resultsContainer').innerHTML = '<div class="no-results">Enter a hashtag to search</div>';
+                document.getElementById('resultsContainer').innerHTML = '<div class="no-results">Enter a hashtag or username to search</div>';
                 return;
             }
 
@@ -649,44 +771,102 @@
             resultsContainer.innerHTML = '<div class="loading"><div class="spinner"></div>Searching...</div>';
 
             try {
+                // Search for both hashtags and users
                 const hashtags = await fetchAPI(`/hashtags/search/${encodeURIComponent(query)}`);
+                const users = await fetchAPI(`/users`);
+                const matchedUsers = users.filter(u =>
+                    u.username.toLowerCase().includes(query.toLowerCase()) ||
+                    u.display_name.toLowerCase().includes(query.toLowerCase())
+                );
 
-                if (hashtags.length === 0) {
-                    resultsContainer.innerHTML = `<div class="no-results">No hashtags found for "#${query}"</div>`;
+                if (hashtags.length === 0 && matchedUsers.length === 0) {
+                    resultsContainer.innerHTML = `<div class="no-results">No results found for "${query}"</div>`;
                     return;
                 }
 
                 let html = '';
-                for (const hashtag of hashtags) {
-                    const tweets = await fetchAPI(`/hashtags/${hashtag.id}`);
-                    html += `<div><h3 style="margin: 1.5rem 0 1rem; font-size: 1.3rem;">#${hashtag.name} (${tweets.tweets.length} tweets)</h3>`;
 
-                    if (tweets.tweets.length === 0) {
-                        html += '<div class="no-results">No tweets with this hashtag</div>';
-                    } else {
-                        html += tweets.tweets.map(tweet => createTweetHTML(tweet)).join('');
+                // Display matched users first
+                if (matchedUsers.length > 0) {
+                    html += '<div><h3 style="margin: 1.5rem 0 1rem; font-size: 1.3rem;">👤 Users (' + matchedUsers.length + ')</h3>';
+                    html += '<div style="display: grid; gap: 1rem; margin-bottom: 2rem;">';
+                    for (const user of matchedUsers) {
+                        const firstLetter = user.display_name.charAt(0).toUpperCase();
+                        const avatarColor = user.profile_color || '#1da1f2';
+                        html += `
+                            <div class="tweet-card" style="cursor: pointer;" onclick="showProfile(${user.id})">
+                                <div style="display: flex; gap: 1rem; align-items: center;">
+                                    <div class="tweet-avatar" style="background-color: ${avatarColor};">${firstLetter}</div>
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 1.1rem;">${user.display_name}</div>
+                                        <div style="color: #666;">@${user.username}</div>
+                                        <div style="color: #666; font-size: 0.9rem; margin-top: 0.3rem;">${user.bio || 'No bio'}</div>
+                                        <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
+                                            <span><strong>${user.followers_count}</strong> Followers</span>
+                                            <span><strong>${user.posts_count}</strong> Posts</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
                     }
-                    html += '</div>';
+                    html += '</div></div>';
                 }
+
+                // Display hashtag results
+                if (hashtags.length > 0) {
+                    for (const hashtag of hashtags) {
+                        const tweets = await fetchAPI(`/hashtags/${hashtag.id}`);
+                        html += `<div><h3 style="margin: 1.5rem 0 1rem; font-size: 1.3rem;">#${hashtag.name} (${tweets.tweets.length} roars)</h3>`;
+
+                        if (tweets.tweets.length === 0) {
+                            html += '<div class="no-results">No roars with this hashtag</div>';
+                        } else {
+                            html += tweets.tweets.map(tweet => createTweetHTML(tweet)).join('');
+                        }
+                        html += '</div>';
+                    }
+                }
+
                 resultsContainer.innerHTML = html;
             } catch (error) {
-                showError(`Error searching hashtags: ${error.message}`);
+                showError(`Error searching: ${error.message}`);
             }
         }
 
         function searchHashtagByName(hashtag) {
-            document.getElementById('hashtagInput').value = hashtag;
-            searchHashtags();
+            // Switch to home view if not already there
+            showHome();
+            // Set the search input and perform search
+            document.getElementById('searchInput').value = hashtag;
+            performSearch();
         }
 
         // ===== TWEET FUNCTIONS =====
-        function createTweetHTML(tweet) {
+        function createTweetHTML(tweet, isRepost = false, reposter = null) {
+            const firstLetter = tweet.author.display_name.charAt(0).toUpperCase();
+            const avatarColor = tweet.author.profile_color || '#1da1f2';
+
+            let repostIndicator = '';
+            if (isRepost && reposter) {
+                repostIndicator = `
+                    <div class="repost-indicator">
+                        <span>🔄</span>
+                        <span>${reposter.display_name} reposted</span>
+                    </div>
+                `;
+            }
+
             return `
-                <div class="tweet-card">
+                <div class="tweet-card" id="tweet-${tweet.id}">
+                    ${repostIndicator}
                     <div class="tweet-header">
-                        <div class="tweet-author">
-                            <a class="tweet-author-name" onclick="showProfile(${tweet.author.id})">${tweet.author.display_name}</a>
-                            <span class="tweet-author-handle">@${tweet.author.username}</span>
+                        <div class="tweet-author-info">
+                            <div class="tweet-avatar" style="background-color: ${avatarColor};">${firstLetter}</div>
+                            <div class="tweet-author">
+                                <a class="tweet-author-name" onclick="showProfile(${tweet.author.id})">${tweet.author.display_name}</a>
+                                <span class="tweet-author-handle">@${tweet.author.username}</span>
+                            </div>
                         </div>
                         <span class="tweet-time">${formatDate(tweet.created_at)}</span>
                     </div>
@@ -700,8 +880,14 @@
                             <span>🔄</span>
                             <span>${tweet.retweets_count}</span>
                         </div>
-                        <button class="like-btn" onclick="likeTweet(${tweet.id})" style="margin-left: auto;">Like this</button>
+                        <div class="stat-item">
+                            <span>💬</span>
+                            <span>${tweet.comments_count || 0}</span>
+                        </div>
+                        <button class="like-btn" onclick="likeTweet(${tweet.id})" style="margin-left: auto;">Like</button>
+                        <button class="like-btn" onclick="toggleComments(${tweet.id})">Comments</button>
                     </div>
+                    <div id="comments-${tweet.id}" class="comments-section" style="display: none;"></div>
                 </div>
             `;
         }
@@ -710,9 +896,9 @@
             try {
                 await fetchAPI(`/tweets/${tweetId}/like`, { method: 'POST' });
                 // Refresh the current view
-                const query = document.getElementById('hashtagInput').value.trim();
+                const query = document.getElementById('searchInput').value.trim();
                 if (query) {
-                    searchHashtags();
+                    performSearch();
                 }
             } catch (error) {
                 showError(`Error liking tweet: ${error.message}`);
@@ -724,20 +910,57 @@
             try {
                 const user = await fetchAPI(`/users/${userId}`);
                 const tweets = await fetchAPI(`/tweets?skip=0&limit=100`);
-                const userTweets = tweets.filter(t => t.author.id === userId);
+                const reposts = await fetchAPI(`/reposts/user/${userId}`);
 
+                // Set banner and avatar
+                const firstLetter = user.display_name.charAt(0).toUpperCase();
+                document.getElementById('profileBanner').style.backgroundColor = user.banner_color || '#ffffff';
+                document.getElementById('profileAvatar').style.backgroundColor = user.profile_color || '#1da1f2';
+                document.getElementById('profileAvatar').textContent = firstLetter;
+
+                // Set profile information
                 document.getElementById('profileName').textContent = user.display_name;
+                document.getElementById('profileHandle').textContent = `@${user.username}`;
                 document.getElementById('profileBio').textContent = user.bio || 'No bio';
+
+                // Set URL if exists
+                const urlElement = document.getElementById('profileUrl');
+                if (user.url) {
+                    urlElement.href = user.url;
+                    urlElement.textContent = user.url;
+                    urlElement.style.display = 'inline-block';
+                } else {
+                    urlElement.style.display = 'none';
+                }
+
                 document.getElementById('profileLocation').textContent = user.location ? `📍 ${user.location}` : '';
                 document.getElementById('profileCreated').textContent = formatDate(user.created_at);
-                document.getElementById('profileFollowing').textContent = user.following_count;
-                document.getElementById('profileFollowers').textContent = user.followers_count;
+
+                // Set stats
+                document.getElementById('profilePosts').textContent = user.posts_count || 0;
+                document.getElementById('profileFollowing').textContent = user.following_count || 0;
+                document.getElementById('profileFollowers').textContent = user.followers_count || 0;
+                document.getElementById('profileLikes').textContent = user.likes_count || 0;
+                document.getElementById('profileListed').textContent = user.listed_count || 0;
+
+                // Combine tweets and reposts
+                const userTweets = tweets.filter(t => t.author.id === userId);
+                const allPosts = [
+                    ...userTweets.map(t => ({ type: 'tweet', data: t, created_at: t.created_at })),
+                    ...reposts.map(r => ({ type: 'repost', data: r, created_at: r.created_at }))
+                ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
                 const container = document.getElementById('profileTweetsContainer');
-                if (userTweets.length === 0) {
-                    container.innerHTML = '<div class="no-results">No tweets yet</div>';
+                if (allPosts.length === 0) {
+                    container.innerHTML = '<div class="no-results">No roars yet</div>';
                 } else {
-                    container.innerHTML = userTweets.map(tweet => createTweetHTML(tweet)).join('');
+                    container.innerHTML = allPosts.map(post => {
+                        if (post.type === 'tweet') {
+                            return createTweetHTML(post.data);
+                        } else {
+                            return createTweetHTML(post.data.original_tweet, true, user);
+                        }
+                    }).join('');
                 }
             } catch (error) {
                 showError(`Error loading profile: ${error.message}`);
@@ -785,14 +1008,14 @@
                     })
                 });
                 closeTweetModal();
-                showSuccess('Tweet created successfully!');
-                const query = document.getElementById('hashtagInput').value.trim();
+                showSuccess('Roar created successfully!');
+                const query = document.getElementById('searchInput').value.trim();
                 if (query) {
-                    searchHashtags();
+                    performSearch();
                 }
             } catch (error) {
                 document.getElementById('tweetError').style.display = 'block';
-                document.getElementById('tweetError').textContent = `Error creating tweet: ${error.message}`;
+                document.getElementById('tweetError').textContent = `Error creating roar: ${error.message}`;
             }
         }
 
@@ -826,7 +1049,7 @@
             container.innerHTML = hashtags.map(h => `
                 <div class="hashtag-card" onclick="searchHashtagByName('${h.name}')">
                     <div class="hashtag-card-name">#${h.name}</div>
-                    <div class="hashtag-card-count">${h.tweet_count} tweet${h.tweet_count !== 1 ? 's' : ''}</div>
+                    <div class="hashtag-card-count">${h.tweet_count} roar${h.tweet_count !== 1 ? 's' : ''}</div>
                 </div>
             `).join('');
         }
@@ -844,11 +1067,43 @@
             loadTopHashtags();
         }
 
+        // ===== COMMENTS FUNCTIONS =====
+        async function toggleComments(tweetId) {
+            const commentsDiv = document.getElementById(`comments-${tweetId}`);
+
+            if (commentsDiv.style.display === 'none') {
+                // Load and show comments
+                try {
+                    const comments = await fetchAPI(`/comments/tweet/${tweetId}`);
+
+                    if (comments.length === 0) {
+                        commentsDiv.innerHTML = '<div class="comments-header">Comments</div><div style="color: #666; font-style: italic;">No comments yet</div>';
+                    } else {
+                        let html = '<div class="comments-header">Comments (' + comments.length + ')</div>';
+                        html += comments.map(comment => `
+                            <div class="comment-item">
+                                <div class="comment-author">@${comment.user.username}</div>
+                                <div class="comment-content">${comment.content}</div>
+                                <div class="comment-time">${formatDate(comment.created_at)}</div>
+                            </div>
+                        `).join('');
+                        commentsDiv.innerHTML = html;
+                    }
+                    commentsDiv.style.display = 'block';
+                } catch (error) {
+                    showError(`Error loading comments: ${error.message}`);
+                }
+            } else {
+                // Hide comments
+                commentsDiv.style.display = 'none';
+            }
+        }
+
         // Allow Enter key in search
         document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('hashtagInput').addEventListener('keypress', function(e) {
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
-                    searchHashtags();
+                    performSearch();
                 }
             });
 
